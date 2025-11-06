@@ -1,0 +1,39 @@
+@startuml
+note "led_strip = array<Color, LED_NUMS>" as N1
+
+class FxEngine {
+  + led_strip update(float t)
+  + void handleEvent(array<float, 5> e)
+  + void setBpm(float newBpm)
+  + void setLoopColor(Color newColor)
+
+  - vector<Effect*> limitedEffects
+  - vector<EffectUnlimited*> unlimitedEffects
+  - void addLimitedEffect(Effect* e)
+  - void addUnlimitedEffect(EffectUnlimited* e)
+}
+
+abstract class Effect {
+  + led_strip display(float t, float dt)
+}
+
+abstract class EffectUnlimited {
+  + void setBpm(float BPM)
+  + void setColor(Color newColor)
+}
+
+class AllerSimple {
+  - float position
+  - float speed
+  - float color
+} 
+
+Effect <|-- AllerSimple
+
+class AllerRetour {
+  - float loopTime
+  - float bpm
+  - float color
+}
+EffectUnlimited <|-- AllerRetour
+@enduml

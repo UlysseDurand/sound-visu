@@ -3,6 +3,9 @@
 
 #include <vector>
 
+// At each call of the fillIn function, multiple filled buffers are returned, 
+// the leftovers are kept in memory.
+
 template<int IN_BUFFER_LEN, int OUT_BUFFER_LEN>
 class BufferFiller {
 public:

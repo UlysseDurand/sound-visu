@@ -3,11 +3,13 @@
 
 #include <array>
 
+// Add a new value with addValue, returns the mean of the N previous values
+
 template <int N>
 class Meaner {
 public:
   Meaner() {
-    for (int i = 0; i < N; i++) lasts[i] = 0;
+    lasts.fill(0.0f);
   }
   ~Meaner() {}
 
@@ -20,9 +22,7 @@ public:
     return res / N;
   }
   void allValue(float newVal) {
-    for (int i=0;i<N; i++) {
-      lasts[i] = newVal;
-    }
+    lasts.fill(newVal);
   }
 
 private:

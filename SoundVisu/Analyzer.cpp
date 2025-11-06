@@ -14,11 +14,22 @@ float calculateEnergy(samples_buffer_type buffer) {
   return energy / SAMPLES_PER_ENERGY;
 }
 
-Analyzer::Analyzer() : 
+Analyzer::Analyzer(int SR) :
   AudioStream(AUDIO_OUTPUTS, new audio_block_t*[AUDIO_OUTPUTS]),
+  lastEnergy(0),
+  meanEnergy(0),
+  bpm(120),
+  isBeat(0),
+  performBpmDetection(0),
+  SR(SR),
+  id(-1.0f),
+  event_channels(),
   energyMeaner(),
   bufferFiller(),
-  bpmdetect()
+  autocorrel(
+    SR / SAMPLES_PER_ENERGY * 60 / BPM_MAX_DETECT, 
+    SR / SAMPLES_PER_ENERGY * 60 / BPM_MIN_DETECT
+  )
 {}
 
 Analyzer::~Analyzer() {}
@@ -59,17 +70,20 @@ void Analyzer::setId(float newId) {
 void Analyzer::onFullSampleBuffer(samples_buffer_type buffer) {
   lastEnergy = calculateEnergy(buffer);
   meanEnergy = energyMeaner.addValue(lastEnergy);
-
+  if (performBpmDetection) {
+    float lag = autocorrel.addValue(lastEnergy);
+    bpm = 60 / (lag / (SR / SAMPLES_PER_ENERGY));
+  }
   // Beat detection
   bool wasBeat = isBeat;
-  isBeat = lastEnergy > 1.5 * meanEnergy;
+  isBeat = lastEnergy > 1.7 * meanEnergy;
   if (isBeat && !wasBeat) onNewBeat(millis()/1000.0f);
 }
 
 void Analyzer::onNewBeat(float time) {
-  bpmdetect.newBeat(millis()/1000.0f);
+  event_type event = {id, 0, 0, 0, 0};
+  logEvent(event);
   for (event_channel_type event_channel : event_channels) {
-    event_type event = {id, 0, 0, 0, 0};
     event_channel->push(event);
   }
 }
