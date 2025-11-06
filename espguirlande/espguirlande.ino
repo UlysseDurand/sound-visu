@@ -34,6 +34,8 @@ Meaner<3> colorSmoother;
 
 FxEngine<NUM_LEDS> fxEngine;
 
+Meaner<220> genMeaner;
+
 // Values that can be changed through HTTP interface
 int loopsRed = 255;
 int loopsGreen= 255;
@@ -111,9 +113,11 @@ void processString(String input) {
     float bpmGen = getValue(input, ',', 1) * 100.0f; 
     float genEnergy = getValue(input, ',', 2);
     float brightness = colorSmoother.addValue(genEnergy);
+    float energyMean = genMeaner.addValue(genEnergy);
     float intensity = brightness*energyMultiplier;
     thecolor = CRGB(intensity,intensity,intensity);
     fxEngine.setBpm(bpmGen);
+    fxEngine.setLoopsBrightness(energyMean * energyMultiplier / 128.0f);
     bpm = bpmGen;
   }
 }

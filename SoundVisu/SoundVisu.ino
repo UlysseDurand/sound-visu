@@ -1,7 +1,7 @@
 #include <Audio.h>
 #include "BiQuad.h"
 #include "Analyzer.h"
-#include "Communication.cpp"
+#include "Communication.h"
 
 #include <queue>
 #include <array>
@@ -44,34 +44,21 @@ void setup() {
   audioShield.enable();
   audioShield.volume(0.2);
 
-  filterLP.setResonLp(300, 10, 0.5);
-  filterBP.setResonBp(500, 100, 0.5);
-  filterHP.setResonHp(700, 10, 0.5);
-
   analyzerGen.performBpmDetection = 1;
 
+  filterLP.setResonLp(300, 10, 0.5);
   analyzerLP.setId(0.0f);
   analyzerLP.performBpmDetection = 1;
 
+  filterBP.setResonBp(500, 100, 0.5);
   analyzerBP.setId(1.0f);
 
+  filterHP.setResonHp(700, 10, 0.5);
   analyzerHP.setId(2.0f);
-
-  // LEDS RELATED INITIALIZATIONS
-  
-  ScreenMap screenMap = ScreenMap::DefaultStrip(NUM_LEDS, 1.5, .4);
-  FastLED.addLeds<CHIPSET, LED_PIN, COLOR_ORDER>(leds, NUM_LEDS)
-    .setCorrection(TypicalLEDStrip)
-    .setScreenMap(screenMap)
-    .setRgbw();
-  FastLED.setBrightness(BRIGHTNESS);
 }
 
 void loop() {
-  auto leds_array = fxengine->update(millis()/1000.0f);
-  std::copy(leds_array.begin(), leds_array.end(), leds);
-  FastLED.show(millis()); // display this frame
-  FastLED.delay(1000 / FRAMES_PER_SECOND);
+  delay(1000 * SAMPLES_PER_ENERGY / AUDIO_SAMPLE_RATE_EXACT);
   logFeatures({
     analyzerLP.bpm / 100.0f,
     analyzerGen.bpm / 100.0f,

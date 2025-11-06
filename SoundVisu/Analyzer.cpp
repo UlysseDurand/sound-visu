@@ -23,7 +23,6 @@ Analyzer::Analyzer(int SR) :
   performBpmDetection(0),
   SR(SR),
   id(-1.0f),
-  event_channels(),
   energyMeaner(),
   bufferFiller(),
   autocorrel(
@@ -59,10 +58,6 @@ void Analyzer::update(void) {
   }
 }
 
-void Analyzer::addEventChannel(event_channel_type channel) {
-  event_channels.push_back(channel);
-}
-
 void Analyzer::setId(float newId) {
   id = newId;
 }
@@ -83,7 +78,4 @@ void Analyzer::onFullSampleBuffer(samples_buffer_type buffer) {
 void Analyzer::onNewBeat(float time) {
   event_type event = {id, 0, 0, 0, 0};
   logEvent(event);
-  for (event_channel_type event_channel : event_channels) {
-    event_channel->push(event);
-  }
 }
